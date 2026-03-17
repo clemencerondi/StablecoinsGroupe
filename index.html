@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stablecoins & Europe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f3f7f;
+            --accent: #ff6b35;
+            --light-bg: #f5f8fc;
+            --card-bg: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-light: #ffffff;
+            --border: #e0e6f0;
+            --success: #10b981;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(180deg, var(--light-bg) 0%, #eef3f9 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMATIONS UNIFIÉES ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(20px); }
+        }
+
+        /* ===== STICKY NAV BAR ===== */
+        .sticky-nav-bar {
+            background: var(--card-bg);
+            padding: 1.5rem 2rem;
+            position: fixed;
+            top: 80px;
+            width: 100%;
+            z-index: 900;
+            border-bottom: 2px solid var(--accent);
+            box-shadow: 0 4px 12px rgba(15, 63, 127, 0.08);
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--light-bg);
+            left: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sticky-nav-bar.hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .sticky-nav-bar::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .sticky-nav-bar::-webkit-scrollbar-track {
+            background: var(--light-bg);
+        }
+
+        .sticky-nav-bar::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .nav-items-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+        }
+
+        .nav-item {
+            padding: 0.8rem 1.2rem;
+            background: var(--light-bg);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: var(--primary);
+            color: var(--text-light);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 63, 127, 0.2);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--text-light);
+            border-color: var(--accent);
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a5a9f 100%);
+            color: var(--text-light);
+            padding: 1.5rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(15, 63, 127, 0.15);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+        }
+
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            margin-left: 2.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            opacity: 0.9;
+            transition: opacity 0.3s ease;
+        }
+
+        nav a:hover {
+            opacity: 1;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            margin-top: 80px;
+            padding: 8rem 2rem 6rem;
+            background: linear-gradient(135deg, var(--primary) 0%, #1a5a9f 100%);
+            color: var(--text-light);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 107, 53, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        /* ===== SECTIONS ===== */
+        .section {
+            max-width: 1200px;
+            margin: 6rem auto;
+            padding: 0 2rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 3rem;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            margin: 1.5rem auto 0;
+            border-radius: 2px;
+        }
+
+        /* ===== CARDS UNIFORMES ===== */
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(15, 63, 127, 0.05);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(15, 63, 127, 0.12);
+            border-color: var(--accent);
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .card-content {
+            font-size: 0.95rem;
+            color: #666;
+            line-height: 1.7;
+        }
+
+        /* ===== GRILLES ===== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        /* ===== COMPARAISON TABLE ===== */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 63, 127, 0.05);
+            margin: 2rem 0;
+        }
+
+        .comparison-table th {
+            background: var(--primary);
+            color: var(--text-light);
+            padding: 1.2rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .comparison-table td {
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        /* ===== GRAPHIQUES ===== */
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(15, 63, 127, 0.05);
+            margin: 2rem 0;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .chart-container h3 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+        }
+
+        canvas {
+            max-height: 350px;
+        }
+
+        /* ===== ÉLÉMENTS TEXTE ===== */
+        .subtitle {
+            text-align: center;
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        /* ===== MICA CARDS ===== */
+        .mica-label {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--text-light);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .mica-label.alt {
+            background: var(--accent);
+        }
+
+        /* ===== PROJETS ===== */
+        .project-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(15, 63, 127, 0.05);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .project-card:nth-child(1) { animation-delay: 0.1s; }
+        .project-card:nth-child(2) { animation-delay: 0.2s; }
+        .project-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .project-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(15, 63, 127, 0.12);
+        }
+
+        .project-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .project-features {
+            list-style: none;
+        }
+
+        .project-features li {
+            padding: 0.5rem 0 0.5rem 1.5rem;
+            position: relative;
+            font-size: 0.95rem;
+            color: #666;
+        }
+
+        .project-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        /* ===== SCÉNARIOS ===== */
+        .scenario {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 2.5rem 2rem;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--primary);
+            position: relative;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .scenario:nth-child(1) { animation-delay: 0.1s; border-top-color: var(--success); }
+        .scenario:nth-child(2) { animation-delay: 0.2s; border-top-color: var(--accent); }
+        .scenario:nth-child(3) { animation-delay: 0.3s; border-top-color: #7c3aed; }
+
+        .scenario:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(15, 63, 127, 0.12);
+        }
+
+        .scenario-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            opacity: 0.08;
+            position: absolute;
+            top: -10px;
+            right: 20px;
+        }
+
+        .scenario-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: var(--primary);
+            position: relative;
+            z-index: 10;
+        }
+
+        .scenario-prob {
+            display: inline-block;
+            background: rgba(15, 63, 127, 0.08);
+            color: var(--primary);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ===== CTA SECTION ===== */
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a5a9f 100%);
+            color: var(--text-light);
+            padding: 4rem 2rem;
+            border-radius: 8px;
+            text-align: center;
+            margin: 6rem auto;
+            position: relative;
+            overflow: hidden;
+            max-width: 1200px;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 107, 53, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .cta-section-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        .cta-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--primary);
+            color: var(--text-light);
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-top: 6rem;
+        }
+
+        .footer-text {
+            opacity: 0.85;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== SCROLL TO TOP ===== */
+        .scroll-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--accent);
+            color: var(--text-light);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .scroll-to-top.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .scroll-to-top:hover {
+            transform: translateY(-3px);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            nav a {
+                margin-left: 1.5rem;
+                font-size: 0.85rem;
+            }
+
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-table {
+                font-size: 0.85rem;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>L'Avenir Monétaire Numérique de l'Europe</h1>
+            <p class="hero-subtitle">Stablecoins, SEPA, e-Euro & souveraineté numérique</p>
+        </div>
+    </section>
+
+    <!-- STICKY NAVIGATION BAR -->
+    <div class="sticky-nav-bar">
+        <div class="nav-items-container">
+            <a href="#definition" class="nav-item">Qu'est-ce qu'un Stablecoin ?</a>
+            <a href="#types" class="nav-item">Types de Stablecoins</a>
+            <a href="#pourquoi" class="nav-item">Pourquoi Intéressent-ils ?</a>
+            <a href="#acteurs" class="nav-item">Acteurs Français</a>
+            <a href="#blocages" class="nav-item">Blocages vs Opportunités</a>
+            <a href="#europe" class="nav-item">L'Enjeu Européen</a>
+            <a href="#reflexion" class="nav-item">Réflexion</a>
+            <a href="#glossaire" class="nav-item">Glossaire</a>
+            <a href="#conclusion" class="nav-item">Conclusion</a>
+        </div>
+    </div>
+
+    <!-- SCHÉMA DES ENJEUX -->
+    <!-- DÉFINITION -->
+    <section id="definition" class="section">
+        <h2 class="section-title">C'est Quoi un Stablecoin ?</h2>
+
+        <div style="background: var(--light-bg); padding: 2rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid var(--primary);">
+            <p style="font-size: 1.1rem; color: #0f3f7f; font-weight: 600; line-height: 1.8;">
+                Un stablecoin = de l'argent numérique qui vaut toujours la même chose.<br/>
+                1 stablecoin = 1 EUR. Toujours. Pas de surprise.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">❌ Le Problème du Bitcoin</h3>
+            <p class="card-content">
+                Le Bitcoin monte et descend tous les jours. Aujourd'hui 50 000 EUR, demain 45 000 EUR. C'est impossible à utiliser pour acheter des choses.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">✅ La Solution : Le Stablecoin</h3>
+            <p class="card-content">
+                Un stablecoin ne bouge pas. C'est de l'argent stable. 1 EUR aujourd'hui, 1 EUR demain, 1 EUR la semaine prochaine. Vous savez à quoi vous vous en tenez.
+            </p>
+        </div>
+
+        <h3 style="color: var(--primary); font-family: 'Playfair Display', serif; margin: 3rem 0 1.5rem; font-size: 1.5rem;">Comment on le Crée ?</h3>
+
+        <div class="card">
+            <h3 class="card-title">🏦 La Bonne Façon : L'Argent en Banque</h3>
+            <p class="card-content">
+                Vous mettez 100 EUR à la banque. Vous recevez 100 jetons numérique en retour. Chaque jeton = 1 EUR réel en banque. C'est comme un reçu.
+            </p>
+            <p style="margin-top: 1rem; color: var(--success); font-weight: 600;">✅ C'est sûr. Les exemples : EURS, USDC</p>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">⛓️ La Façon Compliquée : Garanti par d'Autres Cryptos</h3>
+            <p class="card-content">
+                Au lieu d'argent en banque, d'autres cryptos servent de garantie. Si ces cryptos baissent beaucoup, tout s'effondre. C'est risqué.
+            </p>
+            <p style="margin-top: 1rem; color: #ff9800; font-weight: 600;">⚠️ À éviter si vous êtes nouveau</p>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">🤖 La Mauvaise Façon : Rien Derrière, Juste une Formule</h3>
+            <p class="card-content">
+                Pas d'argent. Pas de garantie. Juste une formule informatique qui espère que le prix reste stable. Plusieurs projets comme ça se sont effondrés brutalement.
+            </p>
+            <p style="margin-top: 1rem; color: #ff6b35; font-weight: 600; font-size: 1.1rem;">❌ NE PAS UTILISER</p>
+        </div>
+
+        <p class="subtitle" style="margin-top: 2rem;">📊 Le marché : environ 180 milliards de dollars en 2024</p>
+    </section>
+
+    <!-- GRAPHIQUE MARCHÉ -->
+    <section class="section">
+        <div class="chart-container">
+            <h3>Distribution des Stablecoins</h3>
+            <canvas id="marketCapChart"></canvas>
+        </div>
+    </section>
+
+
+
+    <!-- COMMENT ÇA FONCTIONNE -->
+    <section id="types" class="section">
+        <h2 class="section-title">Comment Fonctionnent les Stablecoins ?</h2>
+        <p class="subtitle">Il existe trois approches principales pour maintenir la stabilité du prix</p>
+
+        <div class="grid-3">
+            <div class="card">
+                <h3 class="card-title">🏦 Réserves Classiques</h3>
+                <p class="card-content" style="margin-bottom: 1rem;"><strong>Comment ça marche :</strong> Un émetteur promet que chaque stablecoin est couvert 1:1 par de la monnaie réelle (euros, dollars) ou des actifs sûrs (bons du trésor).</p>
+                <p class="card-content" style="margin-bottom: 1rem;"><strong>Pourquoi c'est rassurant :</strong> C'est transparent. Si vous avez 100 USDC, il y a réellement 100 USD en réserve. Comme un compte bancaire classique mais sur blockchain.</p>
+                <p class="card-content"><strong>Les risques :</strong> Tout dépend de la confiance envers l'émetteur et de la qualité des réserves.</p>
+                <p style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--success); font-weight: 600;">✓ Exemples : USDC, EURS</p>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">🔗 Garantie Crypto</h3>
+                <p class="card-content" style="margin-bottom: 1rem;"><strong>Comment ça marche :</strong> Au lieu de réserves classiques, des cryptomonnaies sont déposées en garantie (collatéral). Pour créer 100 Daï, il faut déposer 150 euros d'Ethereum.</p>
+                <p class="card-content" style="margin-bottom: 1rem;"><strong>Pourquoi c'est intéressant :</strong> Plus décentralisé, pas besoin de faire confiance à une banque. Le système fonctionne seul via des règles programmées.</p>
+                <p class="card-content"><strong>Les risques :</strong> Si la crypto en collatéral s'effondre, tout s'effondre. Plus complexe et moins sûr.</p>
+                <p style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: #666; font-weight: 600;">Exemple : Daï (DAI)</p>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">🤖 Mécanisme Automatique</h3>
+                <p class="card-content" style="margin-bottom: 1rem;"><strong>Comment ça marche :</strong> Des algorithmes ajustent l'offre et la demande pour maintenir le prix stable. Pas de réserve réelle, juste de la programmation.</p>
+                <p class="card-content" style="margin-bottom: 1rem;"><strong>Pourquoi certains y croient :</strong> Entièrement décentralisé, pas de banque centrale, pas d'autorité unique.</p>
+                <p class="card-content"><strong>Pourquoi c'est risqué :</strong> Si les utilisateurs paniquent et vendent tous, l'algorithme n'y peut rien. Plusieurs stablecoins algorithmiques se sont effondrés.</p>
+                <p style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: #ff6b35; font-weight: 600;">⚠️ Approche la moins fiable</p>
+            </div>
+        </div>
+
+        <!-- Comparaison visuelle -->
+        <div style="margin-top: 3rem; padding: 2rem; background: var(--light-bg); border-radius: 8px;">
+            <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 1.5rem; text-align: center;">La Stabilité selon le Modèle</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🟢</div>
+                    <p style="font-weight: 600; color: var(--success); margin-bottom: 0.5rem;">Réserves Classiques</p>
+                    <p style="font-size: 0.9rem; color: #666;">Le plus sûr. Dépend de la qualité des réserves et de la confiance envers l'émetteur.</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🟡</div>
+                    <p style="font-weight: 600; color: #ff9800; margin-bottom: 0.5rem;">Garantie Crypto</p>
+                    <p style="font-size: 0.9rem; color: #666;">Moyen. Plus décentralisé, mais risqué si la crypto baisse.</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🔴</div>
+                    <p style="font-weight: 600; color: #ff6b35; margin-bottom: 0.5rem;">Mécanisme Auto.</p>
+                    <p style="font-size: 0.9rem; color: #666;">Le plus risqué. Fragile en cas de panique.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEPA vs STABLECOINS -->
+    <!-- POURQUOI LES STABLECOINS INTÉRESSENT -->
+    <section id="pourquoi" class="section">
+        <h2 class="section-title">Pourquoi les Stablecoins Intéressent Autant ?</h2>
+        <p class="subtitle">Ils attirent l'attention parce qu'ils mélangent rapidité, stabilité et accès continu</p>
+        
+        <div class="grid-3" style="margin: 3rem 0;">
+            <div class="card">
+                <h3 class="card-title">⚡ Intérêt Pratique</h3>
+                <p class="card-content">Envoi d'argent rapide, disponible 24h/24, sans dépendre des horaires bancaires. Rester dans l'univers crypto sans subir la volatilité du bitcoin.</p>
+            </div>
+            <div class="card">
+                <h3 class="card-title">💰 Intérêt Économique</h3>
+                <p class="card-content">Réduire certains coûts, simplifier les paiements internationaux, réduire les frais FX, et devenir une base pour d'autres services numériques.</p>
+            </div>
+            <div class="card">
+                <h3 class="card-title">🌍 Intérêt Stratégique</h3>
+                <p class="card-content">Domination du dollar dans le digital, place future de l'euro, souveraineté monétaire numérique et influence économique internationale.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GRAPHIQUE COMPARAISON -->
+    <section class="section">
+        <h2 class="section-title">⚡ Comparaison : SEPA vs Stablecoins</h2>
+        <p class="subtitle">Coûts, délais et disponibilité côte à côte</p>
+        
+        <svg viewBox="0 0 1200 700" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto;">
+            <!-- TITRE DÉLAI -->
+            <text x="100" y="40" font-family="'Playfair Display', serif" font-size="22" font-weight="700" fill="#0f3f7f">⏱️ DÉLAI DE TRANSFERT</text>
+            
+            <!-- SEPA BAR -->
+            <g>
+                <text x="100" y="75" font-family="'DM Sans', sans-serif" font-size="14" font-weight="600" fill="#666">SEPA</text>
+                <!-- Bar background -->
+                <rect x="100" y="85" width="400" height="30" rx="4" fill="#f0f0f0" stroke="#ddd" stroke-width="1"/>
+                <!-- Bar fill (24h = très long) -->
+                <rect x="100" y="85" width="400" height="30" rx="4" fill="#ff6b35" opacity="0.8"/>
+                <!-- Value -->
+                <text x="515" y="105" font-family="'DM Sans', sans-serif" font-size="16" font-weight="900" fill="#ff6b35">24h</text>
+            </g>
+
+            <!-- STABLECOINS BAR -->
+            <g>
+                <text x="100" y="135" font-family="'DM Sans', sans-serif" font-size="14" font-weight="600" fill="#666">Stablecoins</text>
+                <!-- Bar background -->
+                <rect x="100" y="145" width="400" height="30" rx="4" fill="#f0f0f0" stroke="#ddd" stroke-width="1"/>
+                <!-- Bar fill (quelques secondes = très court) -->
+                <rect x="100" y="145" width="40" height="30" rx="4" fill="#10b981" opacity="0.8"/>
+                <!-- Value -->
+                <text x="155" y="165" font-family="'DM Sans', sans-serif" font-size="16" font-weight="900" fill="#10b981">Secondes</text>
+            </g>
+
+            <!-- GAIN DÉLAI -->
+            <rect x="700" y="85" width="450" height="90" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+            <text x="720" y="115" font-family="'DM Sans', sans-serif" font-size="14" font-weight="700" fill="#0f3f7f">✅ Stablecoins = 1440x plus rapide</text>
+            <text x="720" y="140" font-family="'DM Sans', sans-serif" font-size="13" fill="#666">Au lieu d'attendre 24h, c'est instantané</text>
+            <text x="720" y="162" font-family="'DM Sans', sans-serif" font-size="13" fill="#666">Parfait pour les urgences et commerce international</text>
+
+            <!-- TITRE COÛTS -->
+            <text x="100" y="230" font-family="'Playfair Display', serif" font-size="22" font-weight="700" fill="#0f3f7f">💰 COÛTS PAR TRANSFERT</text>
+
+            <!-- SEPA COST BAR -->
+            <g>
+                <text x="100" y="265" font-family="'DM Sans', sans-serif" font-size="14" font-weight="600" fill="#666">SEPA</text>
+                <!-- Bar background -->
+                <rect x="100" y="275" width="400" height="30" rx="4" fill="#f0f0f0" stroke="#ddd" stroke-width="1"/>
+                <!-- Bar fill (0,5-2 EUR = moyen-cher) -->
+                <rect x="100" y="275" width="200" height="30" rx="4" fill="#ff6b35" opacity="0.8"/>
+                <!-- Value -->
+                <text x="315" y="295" font-family="'DM Sans', sans-serif" font-size="16" font-weight="900" fill="#ff6b35">0,5-2 EUR</text>
+            </g>
+
+            <!-- STABLECOINS COST BAR -->
+            <g>
+                <text x="100" y="325" font-family="'DM Sans', sans-serif" font-size="14" font-weight="600" fill="#666">Stablecoins</text>
+                <!-- Bar background -->
+                <rect x="100" y="335" width="400" height="30" rx="4" fill="#f0f0f0" stroke="#ddd" stroke-width="1"/>
+                <!-- Bar fill (< 0,1 EUR = très peu) -->
+                <rect x="100" y="335" width="20" height="30" rx="4" fill="#10b981" opacity="0.8"/>
+                <!-- Value -->
+                <text x="135" y="355" font-family="'DM Sans', sans-serif" font-size="16" font-weight="900" fill="#10b981">&lt; 0,1 EUR</text>
+            </g>
+
+            <!-- GAIN COÛTS -->
+            <rect x="700" y="275" width="450" height="90" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+            <text x="720" y="305" font-family="'DM Sans', sans-serif" font-size="14" font-weight="700" fill="#0f3f7f">✅ Stablecoins = jusqu'à 20x moins cher</text>
+            <text x="720" y="330" font-family="'DM Sans', sans-serif" font-size="13" fill="#666">Chaque virement coûte pratiquement rien</text>
+            <text x="720" y="352" font-family="'DM Sans', sans-serif" font-size="13" fill="#666">Pour les PME et paiements réguliers, c'est énorme</text>
+
+            <!-- TITRE DISPONIBILITÉ -->
+            <text x="100" y="420" font-family="'Playfair Display', serif" font-size="22" font-weight="700" fill="#0f3f7f">🕐 DISPONIBILITÉ / SEMAINE</text>
+
+            <!-- SEPA AVAILABILITY -->
+            <g>
+                <text x="100" y="455" font-family="'DM Sans', sans-serif" font-size="14" font-weight="600" fill="#666">SEPA</text>
+                <!-- Days available (5 out of 7) -->
+                <rect x="100" y="465" width="50" height="30" rx="4" fill="#ff6b35" opacity="0.8" stroke="#ff6b35" stroke-width="1"/>
+                <text x="125" y="485" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Lun</text>
+                
+                <rect x="160" y="465" width="50" height="30" rx="4" fill="#ff6b35" opacity="0.8"/>
+                <text x="185" y="485" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Mar</text>
+                
+                <rect x="220" y="465" width="50" height="30" rx="4" fill="#ff6b35" opacity="0.8"/>
+                <text x="245" y="485" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Mer</text>
+                
+                <rect x="280" y="465" width="50" height="30" rx="4" fill="#ff6b35" opacity="0.8"/>
+                <text x="305" y="485" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Jeu</text>
+                
+                <rect x="340" y="465" width="50" height="30" rx="4" fill="#ff6b35" opacity="0.8"/>
+                <text x="365" y="485" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Ven</text>
+                
+                <rect x="400" y="465" width="50" height="30" rx="4" fill="#ddd" opacity="0.5"/>
+                <text x="425" y="485" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="#999">Sam</text>
+                
+                <rect x="460" y="465" width="50" height="30" rx="4" fill="#ddd" opacity="0.5"/>
+                <text x="485" y="485" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="#999">Dim</text>
+                
+                <text x="530" y="485" font-family="'DM Sans', sans-serif" font-size="14" font-weight="700" fill="#ff6b35">5/7 jours</text>
+            </g>
+
+            <!-- STABLECOINS AVAILABILITY -->
+            <g>
+                <text x="100" y="540" font-family="'DM Sans', sans-serif" font-size="14" font-weight="600" fill="#666">Stablecoins</text>
+                <!-- All days available -->
+                <rect x="100" y="550" width="50" height="30" rx="4" fill="#10b981" opacity="0.8"/>
+                <text x="125" y="570" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Lun</text>
+                
+                <rect x="160" y="550" width="50" height="30" rx="4" fill="#10b981" opacity="0.8"/>
+                <text x="185" y="570" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Mar</text>
+                
+                <rect x="220" y="550" width="50" height="30" rx="4" fill="#10b981" opacity="0.8"/>
+                <text x="245" y="570" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Mer</text>
+                
+                <rect x="280" y="550" width="50" height="30" rx="4" fill="#10b981" opacity="0.8"/>
+                <text x="305" y="570" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Jeu</text>
+                
+                <rect x="340" y="550" width="50" height="30" rx="4" fill="#10b981" opacity="0.8"/>
+                <text x="365" y="570" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Ven</text>
+                
+                <rect x="400" y="550" width="50" height="30" rx="4" fill="#10b981" opacity="0.8"/>
+                <text x="425" y="570" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Sam</text>
+                
+                <rect x="460" y="550" width="50" height="30" rx="4" fill="#10b981" opacity="0.8"/>
+                <text x="485" y="570" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="700" fill="white">Dim</text>
+                
+                <text x="530" y="570" font-family="'DM Sans', sans-serif" font-size="14" font-weight="700" fill="#10b981">7/7 jours</text>
+            </g>
+
+            <!-- GAIN DISPONIBILITÉ -->
+            <rect x="700" y="465" width="450" height="115" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+            <text x="720" y="495" font-family="'DM Sans', sans-serif" font-size="14" font-weight="700" fill="#0f3f7f">✅ Stablecoins = 24h/24, 7 jours/7</text>
+            <text x="720" y="520" font-family="'DM Sans', sans-serif" font-size="13" fill="#666">Pas de limitations de jours ou d'heures</text>
+            <text x="720" y="542" font-family="'DM Sans', sans-serif" font-size="13" fill="#666">Un virement le dimanche à 23h ? Pas de problème !</text>
+            <text x="720" y="564" font-family="'DM Sans', sans-serif" font-size="13" fill="#666">Crucial pour les petits pays et affaires urgentes</text>
+        </svg>
+
+        <!-- RÉSUMÉ FINAL -->
+        <div style="margin-top: 3rem; padding: 2.5rem; background: linear-gradient(135deg, #f5f8fc 0%, #f0fdf4 100%); border-radius: 12px; border-left: 6px solid var(--primary);">
+            <h3 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 1.5rem; text-align: center; font-size: 1.4rem;">🎯 Le Verdict</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <p style="color: #ff6b35; font-weight: 700; font-size: 1.1rem; margin-bottom: 0.8rem;">SEPA : L'Ancien Système</p>
+                    <ul style="color: #666; margin: 0; padding-left: 1.5rem; line-height: 1.8;">
+                        <li>✓ Sûr et régulé</li>
+                        <li>✗ Lent (24h minimum)</li>
+                        <li>✗ Cher (0,5-2 EUR)</li>
+                        <li>✗ Pas disponible le weekend</li>
+                    </ul>
+                </div>
+                <div>
+                    <p style="color: #10b981; font-weight: 700; font-size: 1.1rem; margin-bottom: 0.8rem;">Stablecoins : Le Nouveau Système</p>
+                    <ul style="color: #666; margin: 0; padding-left: 1.5rem; line-height: 1.8;">
+                        <li>✓ Très rapide (secondes)</li>
+                        <li>✓ Très peu cher (&lt; 0,1 EUR)</li>
+                        <li>✓ Disponible 24h/24</li>
+                        <li>⚠️ Encore peu utilisé</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACTEURS EN FRANCE -->
+    <section id="acteurs" class="section">
+        <h2 class="section-title">Les Acteurs Français & Position de BPCE</h2>
+        <p class="subtitle">La France construit une offre sérieuse, encadrée et institutionnelle</p>
+
+        <div class="grid-3">
+            <div class="card">
+                <h3 class="card-title">🏛️ Société Générale-FORGE</h3>
+                <p class="card-content">L'acteur français le plus visible sur ce sujet. Son approche montre qu'une grande banque peut entrer sur ce marché de façon réglementée et institutionnelle.</p>
+                <p style="margin-top: 1rem; font-size: 0.85rem; color: #666;">Approche : moderne & encadrée</p>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">🛡️ Autres Acteurs Français</h3>
+                <p class="card-content">La France compte des entreprises liées à la sécurité, à la conservation d'actifs numériques, à la conformité et à l'accès au marché crypto.</p>
+                <p style="margin-top: 1rem; font-size: 0.85rem; color: #666;">Secteurs : fintechs, infrastructure, compliance</p>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">📊 Position de BPCE</h3>
+                <p class="card-content">BPCE suit le sujet avec prudence, dans une logique d'observation, d'évaluation et d'adaptation progressive. Le groupe évalue les risques et opportunités.</p>
+                <p style="margin-top: 1rem; font-size: 0.85rem; color: #666;">Approche : prudente & stratégique</p>
+            </div>
+        </div>
+
+        <div style="margin-top: 3rem; padding: 2rem; background: rgba(16, 185, 129, 0.08); border-radius: 8px; border-left: 4px solid var(--success);">
+            <h4 style="color: var(--primary); margin-bottom: 1rem; font-family: 'Playfair Display', serif;">🎯 Le Vrai Enjeu pour les Acteurs Français</h4>
+            <p style="color: #666; line-height: 1.8;">La différence ne se fera pas forcément sur la taille, mais sur la <strong>confiance</strong>, la <strong>régulation</strong> et les <strong>usages concrets</strong>. Les acteurs français doivent combiner compétence technique, conformité réglementaire et capacité à créer des cas d'usage réels.</p>
+        </div>
+    </section>
+    <!-- INFOGRAPHIE BLOCAGES VS OPPORTUNITÉS -->
+    <section id="blocages" class="section">
+        <h2 class="section-title">Blocages vs Opportunités en Europe</h2>
+        <div class="chart-container">
+            <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto;">
+                <!-- Left side - Blocages (Red) -->
+                <text x="250" y="40" text-anchor="middle" font-family="'Playfair Display', serif" font-size="20" font-weight="700" fill="#ff6b35">⚠️ BLOCAGES</text>
+                
+                <!-- Blocage 1 -->
+                <g>
+                    <rect x="50" y="70" width="400" height="80" rx="6" fill="rgba(255, 107, 53, 0.08)" stroke="#ff6b35" stroke-width="2"/>
+                    <circle cx="75" cy="110" r="18" fill="#ff6b35" opacity="0.2"/>
+                    <text x="75" y="118" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="24">🔒</text>
+                    <text x="100" y="85" font-family="'Playfair Display', serif" font-size="14" font-weight="700" fill="#0f3f7f">Réglementaires & Politiques</text>
+                    <text x="100" y="105" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">MiCA impose capital minimum</text>
+                    <text x="100" y="123" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">Banques centrales = résistance</text>
+                </g>
+
+                <!-- Blocage 2 -->
+                <g>
+                    <rect x="50" y="180" width="400" height="80" rx="6" fill="rgba(255, 107, 53, 0.08)" stroke="#ff6b35" stroke-width="2"/>
+                    <circle cx="75" cy="220" r="18" fill="#ff6b35" opacity="0.2"/>
+                    <text x="75" y="228" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="24">⚙️</text>
+                    <text x="100" y="195" font-family="'Playfair Display', serif" font-size="14" font-weight="700" fill="#0f3f7f">Technologiques & Pratiques</text>
+                    <text x="100" y="215" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">Wallets peu conviviaux pour PME</text>
+                    <text x="100" y="233" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">Préférence pour le connu (SEPA)</text>
+                </g>
+
+                <!-- Blocage 3 -->
+                <g>
+                    <rect x="50" y="290" width="400" height="80" rx="6" fill="rgba(255, 107, 53, 0.08)" stroke="#ff6b35" stroke-width="2"/>
+                    <circle cx="75" cy="330" r="18" fill="#ff6b35" opacity="0.2"/>
+                    <text x="75" y="338" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="24">💰</text>
+                    <text x="100" y="305" font-family="'Playfair Display', serif" font-size="14" font-weight="700" fill="#0f3f7f">Risques Financiers</text>
+                    <text x="100" y="325" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">Risque de contrepartie sur émetteur</text>
+                    <text x="100" y="343" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">Panique bancaire = bank run</text>
+                </g>
+
+                <!-- Right side - Opportunités (Green) -->
+                <text x="750" y="40" text-anchor="middle" font-family="'Playfair Display', serif" font-size="20" font-weight="700" fill="#10b981">✨ OPPORTUNITÉS</text>
+
+                <!-- Opportunité 1 -->
+                <g>
+                    <rect x="550" y="70" width="400" height="80" rx="6" fill="rgba(16, 185, 129, 0.08)" stroke="#10b981" stroke-width="2"/>
+                    <circle cx="925" cy="110" r="18" fill="#10b981" opacity="0.2"/>
+                    <text x="925" y="118" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="24">⚡</text>
+                    <text x="580" y="85" font-family="'Playfair Display', serif" font-size="14" font-weight="700" fill="#0f3f7f">Efficacité des Paiements</text>
+                    <text x="580" y="105" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">&lt; 5 min vs 24-48h (SEPA)</text>
+                    <text x="580" y="123" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">Coûts réduits (&lt; 1 EUR)</text>
+                </g>
+
+                <!-- Opportunité 2 -->
+                <g>
+                    <rect x="550" y="180" width="400" height="80" rx="6" fill="rgba(16, 185, 129, 0.08)" stroke="#10b981" stroke-width="2"/>
+                    <circle cx="925" cy="220" r="18" fill="#10b981" opacity="0.2"/>
+                    <text x="925" y="228" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="24">🌍</text>
+                    <text x="580" y="195" font-family="'Playfair Display', serif" font-size="14" font-weight="700" fill="#0f3f7f">Souveraineté Monétaire</text>
+                    <text x="580" y="215" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">Réduire dépendance à l'USD</text>
+                    <text x="580" y="233" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">Infrastructure numérique indépendante</text>
+                </g>
+
+                <!-- Opportunité 3 -->
+                <g>
+                    <rect x="550" y="290" width="400" height="80" rx="6" fill="rgba(16, 185, 129, 0.08)" stroke="#10b981" stroke-width="2"/>
+                    <circle cx="925" cy="330" r="18" fill="#10b981" opacity="0.2"/>
+                    <text x="925" y="338" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="24">💡</text>
+                    <text x="580" y="305" font-family="'Playfair Display', serif" font-size="14" font-weight="700" fill="#0f3f7f">Innovation & Compétitivité</text>
+                    <text x="580" y="325" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">Accélérer adoption crypto en UE</text>
+                    <text x="580" y="343" font-family="'DM Sans', sans-serif" font-size="12" fill="#666">Positionner EU vs US/CN</text>
+                </g>
+
+                <!-- Divider line -->
+                <line x1="500" y1="60" x2="500" y2="400" stroke="#e0e6f0" stroke-width="2"/>
+
+                <!-- Bottom insight -->
+                <rect x="100" y="420" width="800" height="50" rx="4" fill="linear-gradient(135deg, rgba(16,185,129,0.05) 0%, rgba(255,107,53,0.05) 100%)" stroke="#e0e6f0" stroke-width="1"/>
+                <text x="500" y="442" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="600" fill="#0f3f7f">
+                    L'Europe est à un carrefour : adopter les stablecoins = opportunité de souveraineté numérique
+                </text>
+                <text x="500" y="462" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="13" font-weight="600" fill="#0f3f7f">
+                    vs rester passive = risque de dollarisation graduelle de l'économie
+                </text>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ENJEU EUROPE DÉVELOPPÉ -->
+    <section id="europe" class="section">
+        <h2 class="section-title">L'Enjeu Européen : Pourquoi C'est Décisif</h2>
+        <p class="subtitle">Les stablecoins posent la question fondamentale de l'indépendance numérique de l'Europe</p>
+
+        <div style="margin: 3rem 0;">
+            <!-- Contexte global -->
+            <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--primary);">
+                <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 1rem;">🌍 La Situation Actuelle</h4>
+                <p style="color: #666; line-height: 1.8; margin-bottom: 1rem;">
+                    Aujourd'hui, environ <strong>90% du marché des stablecoins</strong> est dominé par des stablecoins en dollars (USDT, USDC). Cela signifie que la plupart des échanges de valeur en cryptomonnaie passent par le dollar américain. C'est comme si l'économie numérique était déjà entièrement dollarisée.
+                </p>
+                <p style="color: #666; line-height: 1.8;">
+                    Pendant ce temps, les stablecoins en euros (EURS, USDC.e) représentent moins de 10% du marché. L'Europe n'est pas encore un acteur majeur dans ce nouveau monde numérique.
+                </p>
+            </div>
+
+            <!-- Risque de dollarisation -->
+            <div class="card" style="margin-bottom: 2rem; border-left: 4px solid #ff6b35;">
+                <h4 style="color: #ff6b35; font-family: 'Playfair Display', serif; margin-bottom: 1rem;">⚠️ Le Risque : Dollarisation Silencieuse de l'Économie Numérique</h4>
+                <p style="color: #666; line-height: 1.8; margin-bottom: 1rem;">
+                    <strong>Voici le problème :</strong> Si les paiements, les échanges et la finance numérique de demain reposent tous sur des stablecoins en dollars, l'euro devient invisible dans ce nouvel univers. Les jeunes entrepreneurs, les traders, les entreprises numériques – tous utilisent le dollar, pas l'euro.
+                </p>
+                <p style="color: #666; line-height: 1.8; margin-bottom: 1rem;">
+                    <strong>À long terme, cela affecte :</strong>
+                </p>
+                <ul style="color: #666; list-style: none; padding-left: 0;">
+                    <li style="margin-bottom: 0.8rem;">💱 <strong>L'influence de l'euro</strong> dans les paiements internationaux et la finance tokenisée</li>
+                    <li style="margin-bottom: 0.8rem;">🏦 <strong>Le pouvoir des banques européennes</strong> qui n'auraient pas d'outils propres pour la finance numérique</li>
+                    <li style="margin-bottom: 0.8rem;">🇪🇺 <strong>La souveraineté de l'Europe</strong> : plutôt que de choisir sa route, elle suivrait celle du dollar</li>
+                    <li style="margin-bottom: 0.8rem;">💼 <strong>La compétitivité</strong> : les entreprises européennes seraient dépendantes d'infrastructures contrôlées par les États-Unis</li>
+                </ul>
+            </div>
+
+            <!-- Opportunité -->
+            <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--success);">
+                <h4 style="color: var(--success); font-family: 'Playfair Display', serif; margin-bottom: 1rem;">✨ L'Opportunité : Construire une Alternative Européenne</h4>
+                <p style="color: #666; line-height: 1.8; margin-bottom: 1rem;">
+                    L'Europe a une chance historique de ne pas se faire imposer le dollar numérique. Elle peut construire sa propre infrastructure basée sur l'euro. Cela passe par :
+                </p>
+                <ul style="color: #666; list-style: none; padding-left: 0;">
+                    <li style="margin-bottom: 0.8rem;">🚀 <strong>Accélérer les stablecoins en euros</strong> (EURS, USDC.e) et les rendre aussi liquides et utilisables que les dollars</li>
+                    <li style="margin-bottom: 0.8rem;">🏛️ <strong>Investir dans l'e-Euro</strong> (la monnaie numérique de la BCE) pour avoir une alternative publique</li>
+                    <li style="margin-bottom: 0.8rem;">🛠️ <strong>Créer une infrastructure technologique européenne</strong> : exchanges, portefeuilles, services financiers décentralisés en euros</li>
+                    <li style="margin-bottom: 0.8rem;">💡 <strong>Soutenir les fintechs et banques européennes</strong> qui innovent dans ce domaine (comme Société Générale-FORGE)</li>
+                    <li style="margin-bottom: 0.8rem;">⚖️ <strong>Utiliser la régulation (MiCA)</strong> comme avantage, pas comme frein : montrer que l'euro numérique est plus sûr et plus régulé</li>
+                </ul>
+            </div>
+
+            <!-- Dilemme -->
+            <div style="margin-top: 2rem; padding: 2rem; background: linear-gradient(135deg, rgba(255, 107, 53, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%); border-radius: 8px; border: 2px solid #e0e6f0;">
+                <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 1rem; text-align: center;">🔀 Le Choix Stratégique de l'Europe</h4>
+                <p style="color: #666; line-height: 1.8; text-align: center; font-weight: 600;">
+                    L'Europe n'est pas forcée de choisir entre stablecoins privés et e-Euro. Elle peut (et doit) les développer ensemble : les stablecoins privés pour la rapidité et l'innovation, l'e-Euro pour la sécurité et la stabilité.
+                </p>
+                <p style="color: #666; line-height: 1.8; text-align: center; margin-top: 1rem;">
+                    Mais elle ne peut pas rester passive. Si elle ne construit rien, elle subira la dollarisation numérique sans l'avoir choisie.
+                </p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- PROBABILITÉS ET SCÉNARIOS -->
+    <section class="section">
+        <h2 class="section-title">📊 Scénarios Futurs : 3 Trajectoires Possibles (2025-2035)</h2>
+        <p class="subtitle">Analyse des probabilités et des impacts de chaque scénario</p>
+
+        <!-- CHART PROBABILITÉS -->
+        <div class="chart-container">
+            <h3>Probabilités estimées des scénarios</h3>
+            <canvas id="scenariosChart"></canvas>
+        </div>
+
+        <!-- SCÉNARIOS DÉTAILLÉS -->
+        <div style="margin-top: 3rem;">
+            <!-- SCÉNARIO 1: COEXISTENCE -->
+            <div class="card" style="margin-bottom: 2rem; border-left: 6px solid var(--success); background: linear-gradient(135deg, rgba(16,185,129,0.08) 0%, #ffffff 100%);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                    <div>
+                        <h3 class="card-title" style="color: var(--success); margin: 0;">🟢 Scénario 1 : Coexistence Harmonieuse</h3>
+                        <p style="color: var(--success); font-weight: 700; font-size: 1.3rem; margin: 0.5rem 0;">50% de probabilité</p>
+                    </div>
+                </div>
+
+                <p style="color: #666; line-height: 1.8; margin-bottom: 1.5rem; font-size: 1.05rem;">
+                    <strong>Vision :</strong> L'Europe réussit à créer un écosystème équilibré où coexistent e-Euro public et stablecoins privés, chacun occupant sa niche avec succès.
+                </p>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--success); margin-bottom: 1rem;">
+                    <p style="font-weight: 600; color: #0f3f7f; margin-bottom: 0.5rem;">💡 Caractéristiques :</p>
+                    <ul style="color: #666; margin: 0; padding-left: 1.5rem;">
+                        <li>E-Euro utilisé pour paiements retail et épargne numérique</li>
+                        <li>Stablecoins EUR pour B2B, commerce international, DeFi</li>
+                        <li>Régulation MiCA bien implémentée mais pas étouffante</li>
+                        <li>Les banques s'adaptent et trouvent nouveaux rôles</li>
+                        <li>Innovation technologique en Europe reconnue globalement</li>
+                    </ul>
+                </div>
+
+                <div style="background: #f0fdf4; padding: 1.5rem; border-radius: 8px; border: 1px solid #86efac;">
+                    <p style="font-weight: 600; color: var(--success); margin-bottom: 0.5rem;">✅ Impacts Positifs :</p>
+                    <p style="color: #666; margin: 0;">Souveraineté monétaire conservée • Innovation européenne • Choix pour utilisateurs • Stabilité financière • Leadership tech</p>
+                </div>
+            </div>
+
+            <!-- SCÉNARIO 2: MARGINALISATION -->
+            <div class="card" style="margin-bottom: 2rem; border-left: 6px solid var(--accent); background: linear-gradient(135deg, rgba(255,107,53,0.08) 0%, #ffffff 100%);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                    <div>
+                        <h3 class="card-title" style="color: var(--accent); margin: 0;">🟠 Scénario 2 : Domination de l'e-Euro</h3>
+                        <p style="color: var(--accent); font-weight: 700; font-size: 1.3rem; margin: 0.5rem 0;">30% de probabilité</p>
+                    </div>
+                </div>
+
+                <p style="color: #666; line-height: 1.8; margin-bottom: 1.5rem; font-size: 1.05rem;">
+                    <strong>Vision :</strong> L'e-Euro devient dominant et les stablecoins privés restent marginalisés, confinés à des niches décentralisées et à la spéculation DeFi.
+                </p>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--accent); margin-bottom: 1rem;">
+                    <p style="font-weight: 600; color: #0f3f7f; margin-bottom: 0.5rem;">💡 Caractéristiques :</p>
+                    <ul style="color: #666; margin: 0; padding-left: 1.5rem;">
+                        <li>E-Euro adoption massive (80%+ des transactions numériques)</li>
+                        <li>Stablecoins EUR → niche DeFi et spéculation</li>
+                        <li>Régulation très restrictive pour stablecoins privés</li>
+                        <li>Banques restent acteurs dominants</li>
+                        <li>Contrôle monétaire centralisé renforcé</li>
+                    </ul>
+                </div>
+
+                <div style="background: #fef3c7; padding: 1.5rem; border-radius: 8px; border: 1px solid #fcd34d;">
+                    <p style="font-weight: 600; color: #d97706; margin-bottom: 0.5rem;">⚠️ Impacts Mitigés :</p>
+                    <p style="color: #666; margin: 0;">Stabilité forte mais innovation ralentie • Moins de concurrence • Perte opportunité B2B • Moins d'expérimentation</p>
+                </div>
+            </div>
+
+            <!-- SCÉNARIO 3: FRAGMENTATION -->
+            <div class="card" style="margin-bottom: 2rem; border-left: 6px solid #7c3aed; background: linear-gradient(135deg, rgba(124,58,237,0.08) 0%, #ffffff 100%);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                    <div>
+                        <h3 class="card-title" style="color: #7c3aed; margin: 0;">🔴 Scénario 3 : Fragmentation Géopolitique</h3>
+                        <p style="color: #7c3aed; font-weight: 700; font-size: 1.3rem; margin: 0.5rem 0;">20% de probabilité</p>
+                    </div>
+                </div>
+
+                <p style="color: #666; line-height: 1.8; margin-bottom: 1.5rem; font-size: 1.05rem;">
+                    <strong>Vision :</strong> L'USD/USDT domine globalement, l'e-Euro peine, et des blocs monétaires numériques isolés émergen par continent/géopolitique.
+                </p>
+
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; border-left: 4px solid #7c3aed; margin-bottom: 1rem;">
+                    <p style="font-weight: 600; color: #0f3f7f; margin-bottom: 0.5rem;">💡 Caractéristiques :</p>
+                    <ul style="color: #666; margin: 0; padding-left: 1.5rem;">
+                        <li>USDT/USDC dominent (70%+ du marché global)</li>
+                        <li>E-Euro peine à décoller (adoption < 20%)</li>
+                        <li>Trois blocs monétaires : US Dollar, Euro, Yuan</li>
+                        <li>Peu d'interopérabilité entre blocs</li>
+                        <li>Tensions géopolitiques renforcées</li>
+                    </ul>
+                </div>
+
+                <div style="background: #fee2e2; padding: 1.5rem; border-radius: 8px; border: 1px solid #fca5a5;">
+                    <p style="font-weight: 600; color: #dc2626; margin-bottom: 0.5rem;">❌ Impacts Négatifs :</p>
+                    <p style="color: #666; margin: 0;">Perte souveraineté UE • Fragmenta financière • Risques systémiques • Moins d'innovation • Dépendance US accrue</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FACTEURS CLÉS -->
+        <div style="margin-top: 3rem; padding: 2rem; background: var(--light-bg); border-radius: 12px; border: 2px solid var(--border);">
+            <h3 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 1.5rem;">🎯 Facteurs Clés qui Déterminent le Scénario</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div style="padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid var(--primary);">
+                    <p style="font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">🚀 Vitesse d'adoption e-Euro</p>
+                    <p style="color: #666; font-size: 0.9rem;">Adoption rapide = Scénario 2 | Adoption progressive = Scénario 1</p>
+                </div>
+                <div style="padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <p style="font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">💡 Innovation stablecoins EUR</p>
+                    <p style="color: #666; font-size: 0.9rem;">Innovation forte = Scénario 1 | Ralentie = Scénario 2 ou 3</p>
+                </div>
+                <div style="padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #7c3aed;">
+                    <p style="font-weight: 600; color: #7c3aed; margin-bottom: 0.5rem;">🌍 Contexte géopolitique</p>
+                    <p style="color: #666; font-size: 0.9rem;">Tensions US/EU = Scénario 3 | Coopération = Scénario 1</p>
+                </div>
+                <div style="padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid var(--success);">
+                    <p style="font-weight: 600; color: var(--success); margin-bottom: 0.5rem;">⚖️ Équilibre régulation</p>
+                    <p style="color: #666; font-size: 0.9rem;">Régulation légère = Scénario 1 | Trop stricte = Scénario 2</p>
+                </div>
+                <div style="padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                    <p style="font-weight: 600; color: #f59e0b; margin-bottom: 0.5rem;">🏦 Adaptation bancaire</p>
+                    <p style="color: #666; font-size: 0.9rem;">Adaptation rapide = Scénario 1 | Résistance = Scénario 2</p>
+                </div>
+                <div style="padding: 1rem; background: white; border-radius: 8px; border-left: 4px solid #06b6d4;">
+                    <p style="font-weight: 600; color: #06b6d4; margin-bottom: 0.5rem;">📱 Adoption utilisateurs</p>
+                    <p style="color: #666; font-size: 0.9rem;">Enthousiasme crypto = Scénario 1 | Réticence = Scénario 2</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCÉNARIOS -->
+
+    <!-- RÉFLEXION -->
+    <section id="reflexion" class="section">
+        <h2 class="section-title">🤔 Réflexion : Ce que les Stablecoins Nous Enseignent</h2>
+        <p class="subtitle">Ce que les stablecoins nous enseignent sur la finance, les banques et l'Europe</p>
+
+        <!-- Point 1 -->
+        <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--accent);">
+            <h3 class="card-title">1️⃣ Stablecoins ou SEPA : Faut-il Vraiment Choisir ?</h3>
+            <p class="card-content" style="margin-bottom: 1rem;">
+                <strong>Notre analyse :</strong> Il n'y a pas d'opposition totale. SEPA est rassurant et encadré. Les stablecoins offrent rapidité 24h/24.
+            </p>
+            <p class="card-content" style="color: #0f3f7f; font-weight: 600;">
+                ➜ <strong>Conclusion :</strong> À court terme, les stablecoins sont un <strong>complément</strong> plutôt qu'un remplacement de SEPA.
+            </p>
+        </div>
+
+        <!-- Point 2 -->
+        <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--accent);">
+            <h3 class="card-title">2️⃣ Une Innovation Technique, Mais Aussi Politique</h3>
+            <p class="card-content" style="margin-bottom: 1rem;">
+                <strong>Le problème :</strong> 90% des stablecoins sont en dollars. L'économie numérique se dollarise graduellement. Pour l'Europe, c'est un risque de <strong>souveraineté monétaire</strong>.
+            </p>
+            <p class="card-content" style="color: #0f3f7f; font-weight: 600;">
+                ➜ <strong>Conclusion :</strong> C'est une question de <strong>géopolitique monétaire</strong>, pas seulement de technologie.
+            </p>
+        </div>
+
+        <!-- Point 3 -->
+        <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--accent);">
+            <h3 class="card-title">3️⃣ L'Impact en Europe : Opportunité ET Risque</h3>
+            <p class="card-content" style="margin-bottom: 1rem;">
+                <strong>L'opportunité :</strong> Moderniser les paiements, investir dans l'euro numérique, innover.
+                <br/>
+                <strong>Le risque :</strong> Dépendre d'innovations dollar construites ailleurs.
+            </p>
+            <p class="card-content" style="color: #0f3f7f; font-weight: 600;">
+                ➜ <strong>Conclusion :</strong> L'Europe doit <strong>proposer une alternative en euros</strong>, pas seulement réguler.
+            </p>
+        </div>
+
+        <!-- Point 4 -->
+        <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--accent);">
+            <h3 class="card-title">4️⃣ Quel Effet sur les Banques ?</h3>
+            <p class="card-content" style="margin-bottom: 1rem;">
+                <strong>La pression :</strong> Rapidité, coûts, continuité 24h/24.
+                <br/>
+                <strong>La réalité :</strong> Les banques gardent la confiance, la régulation et les services complémentaires.
+            </p>
+            <p class="card-content" style="color: #0f3f7f; font-weight: 600;">
+                ➜ <strong>Conclusion :</strong> Les banques doivent <strong>comprendre et s'adapter</strong>, pas combattre les stablecoins.
+            </p>
+        </div>
+
+        <!-- Point 5 -->
+        <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--accent);">
+            <h3 class="card-title">5️⃣ Le Point Clé : La Confiance</h3>
+            <p class="card-content" style="margin-bottom: 1rem;">
+                <strong>La vérité :</strong> Un stablecoin n'est utile que si les utilisateurs <strong>croient à sa stabilité</strong>. Cela dépend des réserves, des règles et de l'émetteur.
+            </p>
+            <p class="card-content" style="color: #0f3f7f; font-weight: 600;">
+                ➜ <strong>Conclusion :</strong> <strong>La confiance est l'élément décisif</strong>, pas la technologie.
+            </p>
+        </div>
+
+        <!-- Point 6 -->
+        <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--accent);">
+            <h3 class="card-title">6️⃣ L'Avenir : Évolution, Pas Révolution</h3>
+            <p class="card-content" style="margin-bottom: 1rem;">
+                <strong>Notre vision :</strong> Les stablecoins auront un rôle pour les paiements internationaux, la finance numérique et les transferts rapides. Mais ils ne vont pas tout remplacer.
+            </p>
+            <p class="card-content" style="color: #0f3f7f; font-weight: 600;">
+                ➜ <strong>Conclusion :</strong> Leur rôle : <strong>forcer le système à évoluer</strong>, pas le renverser.
+            </p>
+        </div>
+
+        <!-- Opinion finale -->
+        <div style="margin-top: 3rem; padding: 2.5rem; background: linear-gradient(135deg, rgba(15, 63, 127, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%); border-radius: 8px; border: 2px solid #e0e6f0;">
+            <h3 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 1.5rem; text-align: center; font-size: 1.4rem;">💭 Notre Opinion Finale de Groupe</h3>
+            <p style="color: #0f3f7f; line-height: 1.9; text-align: center; font-size: 1.05rem; font-style: italic;">
+                "Les stablecoins ne vont pas remplacer les banques du jour au lendemain. Mais ils montrent clairement que la manière de payer, transférer et conserver la valeur est en train d'évoluer.<br/><br/>
+                Ce sont moins des <strong>remplaçants immédiats</strong> que des <strong>révélateurs des changements en cours</strong> dans la finance. Et pour l'Europe, c'est l'occasion de choisir sa route plutôt que de la subir."
+            </p>
+        </div>
+    </section>
+
+
+    <!-- CARTE MENTALE -->
+    <section id="memo" class="section">
+        <h2 class="section-title">📌 Carte Mentale Détaillée : Comprendre les Stablecoins</h2>
+        <p class="subtitle">Une vue d'ensemble complète du sujet</p>
+        
+        <!-- MIND MAP ÉLABORÉE -->
+        <div style="background: var(--light-bg); padding: 2.5rem; border-radius: 12px; margin-bottom: 3rem;">
+            <svg viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto;">
+                <!-- Centre Principal -->
+                <defs>
+                    <linearGradient id="centerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#0f3f7f;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#1a5a9f;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                
+                <circle cx="600" cy="450" r="130" fill="url(#centerGrad)" opacity="0.15"/>
+                <circle cx="600" cy="450" r="110" fill="#ffffff" stroke="#0f3f7f" stroke-width="4"/>
+                <text x="600" y="440" text-anchor="middle" font-family="'Playfair Display', serif" font-size="32" font-weight="900" fill="#0f3f7f">STABLECOINS</text>
+                <text x="600" y="475" text-anchor="middle" font-family="'DM Sans', sans-serif" font-size="14" font-weight="600" fill="#666">Argent Numérique Stable</text>
+
+                <!-- BRANCHE 1: DÉFINITION & CONCEPT (Top Left) -->
+                <g>
+                    <rect x="20" y="20" width="230" height="160" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+                    <text x="135" y="50" text-anchor="middle" font-family="'Playfair Display', serif" font-size="18" font-weight="700" fill="#0f3f7f">🎯 DÉFINITION</text>
+                    
+                    <text x="30" y="80" font-family="'DM Sans', sans-serif" font-size="11" font-weight="600" fill="#0f3f7f">→ Cryptomonnaie</text>
+                    <text x="40" y="95" font-family="'DM Sans', sans-serif" font-size="10" fill="#666">stable en valeur</text>
+                    
+                    <text x="30" y="120" font-family="'DM Sans', sans-serif" font-size="11" font-weight="600" fill="#0f3f7f">→ Lien à devise</text>
+                    <text x="40" y="135" font-family="'DM Sans', sans-serif" font-size="10" fill="#666">EUR, USD, etc</text>
+                    
+                    <text x="30" y="160" font-family="'DM Sans', sans-serif" font-size="11" font-weight="600" fill="#0f3f7f">→ Pas volatilité</text>
+                    <text x="40" y="175" font-family="'DM Sans', sans-serif" font-size="10" fill="#666">comme Bitcoin</text>
+                </g>
+                <line x1="250" y1="100" x2="470" y2="350" stroke="#10b981" stroke-width="2" opacity="0.4" stroke-dasharray="5,5"/>
+
+                <!-- BRANCHE 2: TYPES & MODÈLES (Top Right) -->
+                <g>
+                    <rect x="950" y="20" width="230" height="180" rx="10" fill="rgba(255,107,53,0.15)" stroke="#ff6b35" stroke-width="2"/>
+                    <text x="1065" y="50" text-anchor="middle" font-family="'Playfair Display', serif" font-size="18" font-weight="700" fill="#0f3f7f">⚙️ 3 MODÈLES</text>
+                    
+                    <text x="960" y="80" font-family="'DM Sans', sans-serif" font-size="11" font-weight="600" fill="#10b981">✓ Réserves: Argent</text>
+                    <text x="970" y="95" font-family="'DM Sans', sans-serif" font-size="10" fill="#666">en banque (SÛRT)</text>
+                    
+                    <text x="960" y="120" font-family="'DM Sans', sans-serif" font-size="11" font-weight="600" fill="#ff9800">⚠ Crypto-garantis:</text>
+                    <text x="970" y="135" font-family="'DM Sans', sans-serif" font-size="10" fill="#666">Autres cryptos (RISQUÉ)</text>
+                    
+                    <text x="960" y="160" font-family="'DM Sans', sans-serif" font-size="11" font-weight="600" fill="#ff6b35">✗ Algorithmiques:</text>
+                    <text x="970" y="175" font-family="'DM Sans', sans-serif" font-size="10" fill="#666">Formule (TRÈS RISQUÉ)</text>
+                </g>
+                <line x1="950" y1="110" x2="730" y2="350" stroke="#ff6b35" stroke-width="2" opacity="0.4" stroke-dasharray="5,5"/>
+
+                <!-- BRANCHE 3: AVANTAGES (Left) -->
+                <g>
+                    <rect x="20" y="380" width="210" height="200" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+                    <text x="125" y="410" text-anchor="middle" font-family="'Playfair Display', serif" font-size="17" font-weight="700" fill="#0f3f7f">✨ AVANTAGES</text>
+                    
+                    <text x="30" y="445" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#0f3f7f">⚡ RAPIDITÉ</text>
+                    <text x="35" y="460" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Transfers secondes</text>
+                    
+                    <text x="30" y="480" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#0f3f7f">💰 COÛTS BAS</text>
+                    <text x="35" y="495" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">< 0.1 EUR/virement</text>
+                    
+                    <text x="30" y="515" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#0f3f7f">🕐 24h/24</text>
+                    <text x="35" y="530" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Pas d'horaires bancaires</text>
+                    
+                    <text x="30" y="550" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#0f3f7f">🌐 MONDIAL</text>
+                    <text x="35" y="565" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Pas de frontières</text>
+                </g>
+                <line x1="230" y1="480" x2="470" y2="450" stroke="#10b981" stroke-width="2" opacity="0.4" stroke-dasharray="5,5"/>
+
+                <!-- BRANCHE 4: RISQUES (Right) -->
+                <g>
+                    <rect x="970" y="380" width="210" height="200" rx="10" fill="rgba(255,107,53,0.15)" stroke="#ff6b35" stroke-width="2"/>
+                    <text x="1075" y="410" text-anchor="middle" font-family="'Playfair Display', serif" font-size="17" font-weight="700" fill="#0f3f7f">⚠️ RISQUES</text>
+                    
+                    <text x="980" y="445" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#ff6b35">🏦 ÉMETTEUR</text>
+                    <text x="985" y="460" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Confiance requise</text>
+                    
+                    <text x="980" y="480" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#ff6b35">📉 VOLATILITÉ</text>
+                    <text x="985" y="495" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Cryptos-garantis faibles</text>
+                    
+                    <text x="980" y="515" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#ff6b35">💥 EFFONDREMENT</text>
+                    <text x="985" y="530" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Si émetteur insolvable</text>
+                    
+                    <text x="980" y="550" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#ff6b35">🔐 CYBER</text>
+                    <text x="985" y="565" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Piratage possible</text>
+                </g>
+                <line x1="970" y1="480" x2="730" y2="450" stroke="#ff6b35" stroke-width="2" opacity="0.4" stroke-dasharray="5,5"/>
+
+                <!-- BRANCHE 5: ENJEU EUROPE (Bottom Left) -->
+                <g>
+                    <rect x="50" y="720" width="220" height="160" rx="10" fill="rgba(15,63,127,0.15)" stroke="#0f3f7f" stroke-width="2"/>
+                    <text x="160" y="750" text-anchor="middle" font-family="'Playfair Display', serif" font-size="17" font-weight="700" fill="#0f3f7f">🇪🇺 EUROPE</text>
+                    
+                    <text x="60" y="780" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#0f3f7f">⚠️ DOLLARISATION</text>
+                    <text x="70" y="795" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">90% en USD</text>
+                    
+                    <text x="60" y="815" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#0f3f7f">🏛️ SOLUTION</text>
+                    <text x="70" y="830" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">e-Euro + EUR stablecoins</text>
+                    
+                    <text x="60" y="850" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#0f3f7f">⏰ URGENCE</text>
+                    <text x="70" y="865" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Agir maintenant</text>
+                </g>
+                <line x1="160" y1="720" x2="600" y2="560" stroke="#0f3f7f" stroke-width="2" opacity="0.4" stroke-dasharray="5,5"/>
+
+                <!-- BRANCHE 6: RÉGULATION (Bottom Center) -->
+                <g>
+                    <rect x="500" y="720" width="200" height="160" rx="10" fill="rgba(124,58,237,0.15)" stroke="#7c3aed" stroke-width="2"/>
+                    <text x="600" y="750" text-anchor="middle" font-family="'Playfair Display', serif" font-size="17" font-weight="700" fill="#0f3f7f">⚖️ MiCA</text>
+                    
+                    <text x="510" y="785" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#7c3aed">→ Cadre légal</text>
+                    <text x="520" y="800" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">complet EU (2024)</text>
+                    
+                    <text x="510" y="820" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#7c3aed">→ Avantage EU</text>
+                    <text x="520" y="835" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Moins régulée USA</text>
+                    
+                    <text x="510" y="855" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#7c3aed">→ Confiance</text>
+                    <text x="520" y="870" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Vérification réserves</text>
+                </g>
+                <line x1="600" y1="720" x2="600" y2="560" stroke="#7c3aed" stroke-width="2" opacity="0.4" stroke-dasharray="5,5"/>
+
+                <!-- BRANCHE 7: FUTUR (Bottom Right) -->
+                <g>
+                    <rect x="930" y="720" width="220" height="160" rx="10" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+                    <text x="1040" y="750" text-anchor="middle" font-family="'Playfair Display', serif" font-size="17" font-weight="700" fill="#0f3f7f">🚀 FUTUR</text>
+                    
+                    <text x="940" y="785" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#10b981">→ Adoption 2030</text>
+                    <text x="950" y="800" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">70% du marché</text>
+                    
+                    <text x="940" y="820" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#10b981">→ Coexistence</text>
+                    <text x="950" y="835" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">Stablecoins + e-Euro</text>
+                    
+                    <text x="940" y="855" font-family="'DM Sans', sans-serif" font-size="10" font-weight="600" fill="#10b981">→ Banques évoluent</text>
+                    <text x="950" y="870" font-family="'DM Sans', sans-serif" font-size="9" fill="#666">S'adapter ou disparaître</text>
+                </g>
+                <line x1="1040" y1="720" x2="600" y2="560" stroke="#10b981" stroke-width="2" opacity="0.4" stroke-dasharray="5,5"/>
+            </svg>
+        </div>
+
+        <!-- DÉTAILS ÉLABORÉS SOUS LA MAP -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+            
+            <!-- Cas 1: Définition Détaillée -->
+            <div class="card" style="border-left: 4px solid #10b981;">
+                <h4 style="color: #10b981; font-family: 'Playfair Display', serif; margin-bottom: 1rem; font-size: 1.1rem;">📖 Qu'est-ce Exactement ?</h4>
+                <p style="color: #666; font-size: 0.95rem; line-height: 1.8; margin-bottom: 1rem;">
+                    Un stablecoin est une <strong>cryptomonnaie numérique décentralisée</strong> dont la valeur est <strong>toujours liée à une devise de référence</strong> (généralement 1 EUR = 1 stablecoin EUR).
+                </p>
+                <p style="color: #666; font-size: 0.9rem;"><strong>Exemple :</strong> USDC = toujours 1 USD, EURS = toujours 1 EUR.</p>
+            </div>
+
+            <!-- Cas 2: Types Détaillés -->
+            <div class="card" style="border-left: 4px solid #ff6b35;">
+                <h4 style="color: #ff6b35; font-family: 'Playfair Display', serif; margin-bottom: 1rem; font-size: 1.1rem;">⚙️ Comment Ça Marche ?</h4>
+                <p style="color: #666; font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.8rem;">
+                    <strong>1. Réserves (Sûr) :</strong> Vous donnez 100 EUR → vous recevez 100 EURS (garantis par 100 EUR réels en banque).
+                </p>
+                <p style="color: #666; font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.8rem;">
+                    <strong>2. Crypto (Risqué) :</strong> Garantis par d'autres cryptomonnaies supercollisionnalisées.
+                </p>
+                <p style="color: #666; font-size: 0.95rem; line-height: 1.8;">
+                    <strong>3. Algo (Très Risqué) :</strong> Formule informatique qui espère rester stable. Ne pas utiliser !
+                </p>
+            </div>
+
+            <!-- Cas 3: VS SEPA -->
+            <div class="card" style="border-left: 4px solid var(--primary);">
+                <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 1rem; font-size: 1.1rem;">⚡ Stablecoins vs SEPA</h4>
+                <div style="background: var(--light-bg); padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                    <p style="color: #0f3f7f; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem;">Stablecoins :</p>
+                    <p style="color: #666; font-size: 0.85rem;">✓ Secondes • < 0.1 EUR • 24h/24 • Direct</p>
+                </div>
+                <div style="background: var(--light-bg); padding: 1rem; border-radius: 6px;">
+                    <p style="color: #0f3f7f; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem;">SEPA :</p>
+                    <p style="color: #666; font-size: 0.85rem;">✗ 24h minimum • 0,5-2 EUR • Horaires bank • Via banque</p>
+                </div>
+            </div>
+
+            <!-- Cas 4: Enjeu Stratégique -->
+            <div class="card" style="border-left: 4px solid #7c3aed;">
+                <h4 style="color: #7c3aed; font-family: 'Playfair Display', serif; margin-bottom: 1rem; font-size: 1.1rem;">🎯 Enjeu Géopolitique</h4>
+                <p style="color: #666; font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.8rem;">
+                    <strong>Le Problème :</strong> 90% des stablecoins sont en dollars. L'économie numérique est dollarisée.
+                </p>
+                <p style="color: #666; font-size: 0.95rem; line-height: 1.8;">
+                    <strong>La Solution :</strong> Europe doit créer son propre écosystème avec l'e-Euro et stablecoins EUR pour garder son indépendance monétaire.
+                </p>
+            </div>
+
+            <!-- Cas 5: Chiffres -->
+            <div class="card" style="border-left: 4px solid #10b981;">
+                <h4 style="color: #10b981; font-family: 'Playfair Display', serif; margin-bottom: 1rem; font-size: 1.1rem;">📊 Les Chiffres Clés</h4>
+                <p style="color: #0f3f7f; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem;">Marché Global :</p>
+                <p style="color: #666; font-size: 0.85rem; margin-bottom: 1rem;">180 milliards USD de stablecoins en circulation (2024)</p>
+                <p style="color: #0f3f7f; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem;">Distribution :</p>
+                <p style="color: #666; font-size: 0.85rem;">📈 90% en dollars | 📉 10% en euros</p>
+            </div>
+
+            <!-- Cas 6: Timeline -->
+            <div class="card" style="border-left: 4px solid #ff6b35;">
+                <h4 style="color: #ff6b35; font-family: 'Playfair Display', serif; margin-bottom: 1rem; font-size: 1.1rem;">⏰ Timeline 2024-2030</h4>
+                <p style="color: #666; font-size: 0.85rem; margin-bottom: 0.6rem;"><strong>2024-2025 :</strong> Expérimentation (5-15%)</p>
+                <p style="color: #666; font-size: 0.85rem; margin-bottom: 0.6rem;"><strong>2026-2027 :</strong> Accélération (30%)</p>
+                <p style="color: #666; font-size: 0.85rem;"><strong>2028-2030 :</strong> Adoption large (70%)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONCLUSION -->
+    <section id="conclusion" class="section">
+        <h2 class="section-title">Conclusion & Perspectives</h2>
+        <p class="subtitle">L'infrastructure monétaire numérique se construit maintenant</p>
+
+        <div style="margin: 3rem 0;">
+            <div style="margin-top: 3rem; padding: 2.5rem; background: linear-gradient(135deg, rgba(15, 63, 127, 0.1) 0%, rgba(255, 107, 53, 0.1) 100%); border-radius: 12px; border: 2px solid var(--accent);">
+                <h3 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 1.5rem; text-align: center; font-size: 1.5rem;">🎯 Le Message Principal</h3>
+                <p style="color: #0f3f7f; line-height: 1.9; text-align: center; font-size: 1.05rem; margin-bottom: 1rem;">
+                    Les stablecoins ne sont pas juste une innovation technologique — <strong>c'est un enjeu de souveraineté monétaire et d'indépendance numérique pour l'Europe.</strong>
+                </p>
+                <p style="color: #666; line-height: 1.8; text-align: center; font-style: italic;">
+                    La construction de l'infrastructure monétaire numérique européenne se fait maintenant. C'est le moment de choisir sa route plutôt que de la subir.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- GLOSSAIRE -->
+    <section id="glossaire" class="section" style="background: rgba(15, 63, 127, 0.03); border-top: 2px solid var(--primary);">
+        <h2 class="section-title">📚 Glossaire & Termes Clés</h2>
+        <p class="subtitle">Définitions des concepts essentiels pour comprendre les stablecoins</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 3rem 0;">
+            
+            <!-- COLONNE 1 -->
+            <div>
+                <!-- Terme 1 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">Stablecoin</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Une cryptomonnaie dont la valeur est stable et indexée sur une autre devise (EUR, USD) ou un actif. Contrairement au Bitcoin, sa volatilité est extrêmement faible.
+                    </p>
+                </div>
+
+                <!-- Terme 2 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">Blockchain</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Technologie de registre numérique distribué et immuable. Chaque transaction est enregistrée et vérifiable par tous les participants du réseau.
+                    </p>
+                </div>
+
+                <!-- Terme 3 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">Cryptomonnaie</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Monnaie numérique décentralisée basée sur la cryptographie. Utilisée pour les transactions sans intermédiaire bancaire traditionnel.
+                    </p>
+                </div>
+
+                <!-- Terme 4 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">SEPA</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Single Euro Payments Area. Système de paiement européen traditionnel. Permet les virements mais avec délai (24-48h) et disponibilité limitée (lundi-vendredi).
+                    </p>
+                </div>
+
+                <!-- Terme 5 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">SWIFT</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Système mondial de messages bancaires pour les transferts d'argent internationaux. Contrôlé par les institutions financières et les États-Unis. Peut être utilisé comme outil géopolitique.
+                    </p>
+                </div>
+
+                <!-- Terme 6 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">e-Euro</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Version numérique officielle de l'euro créée par la Banque Centrale Européenne. Prévu pour 2027-2028. Donnera aux Européens une alternative souveraine aux stablecoins privés.
+                    </p>
+                </div>
+
+                <!-- Terme 7 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">MiCA</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Markets in Crypto-Assets Regulation. Loi européenne qui encadre les stablecoins et les actifs cryptographiques. Entre en vigueur en 2024. Impose des standards de sécurité et de réserves.
+                    </p>
+                </div>
+            </div>
+
+            <!-- COLONNE 2 -->
+            <div>
+                <!-- Terme 8 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">USDT (Tether)</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Le stablecoin le plus utilisé au monde, indexé sur le dollar américain. Contrôlé par une entreprise privée. Représente ~40% du marché des stablecoins.
+                    </p>
+                </div>
+
+                <!-- Terme 9 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">USDC (Circle)</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Stablecoin dollar américain créé par Circle. Plus régulé et audité que USDT. Deuxième plus utilisé après USDT.
+                    </p>
+                </div>
+
+                <!-- Terme 10 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">EURS</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Stablecoin en euros créé par Stasis (entreprise européenne). L'alternative EUR aux dollars. Moins liquide que USDT/USDC mais plus sûr et régulé.
+                    </p>
+                </div>
+
+                <!-- Terme 11 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">DAI</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Stablecoin décentralisé adossé à des cryptomonnaies (collateral). Créé par MakerDAO. Plus complexe mais entièrement décentralisé.
+                    </p>
+                </div>
+
+                <!-- Terme 12 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">Volatilité</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Variation du prix d'un actif dans le temps. Bitcoin a une très haute volatilité (peut varier de 10-20% par jour). Les stablecoins ont une volatilité quasi-nulle.
+                    </p>
+                </div>
+
+                <!-- Terme 13 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">Réserves</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Garanties financières réelles (argent en banque, or, obligations) qui soutiennent un stablecoin. Un stablecoin EUR doit avoir des réserves en euros réels.
+                    </p>
+                </div>
+
+                <!-- Terme 14 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">Souveraineté Monétaire</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Capacité d'une région (l'Europe) à contrôler sa propre monnaie et ses systèmes de paiement. Si les paiements passent tous par le dollar, on perd la souveraineté.
+                    </p>
+                </div>
+
+                <!-- Terme 15 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">Tokenization</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Processus de conversion d'actifs (argent, propriétés, actions) en tokens numériques sur la blockchain. Permet une circulation plus rapide et directe.
+                    </p>
+                </div>
+
+                <!-- Terme 16 -->
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 4px solid var(--accent);">
+                    <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 0.5rem; font-size: 1.1rem;">BCE (Banque Centrale Européenne)</h4>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.7;">
+                        Institution centrale de la zone euro. Contrôle la politique monétaire. Créatrice de l'e-Euro et régulateur des stablecoins en Europe.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Résumé final du glossaire -->
+        <div style="margin-top: 3rem; padding: 2rem; background: rgba(16, 185, 129, 0.1); border-radius: 8px; border-left: 4px solid var(--success);">
+            <h4 style="color: var(--primary); font-family: 'Playfair Display', serif; margin-bottom: 1rem;">💡 Points Clés à Retenir</h4>
+            <ul style="color: #666; line-height: 1.9; margin: 0; padding-left: 1.5rem;">
+                <li><strong>Stablecoin = cryptomonnaie stable</strong> avec réserves réelles, pas spéculation</li>
+                <li><strong>SEPA vs Stablecoins</strong> : l'ancien (24h, cher) vs le nouveau (10 sec, gratuit)</li>
+                <li><strong>90% en dollars</strong> = Europe risque la dollarisation numérique</li>
+                <li><strong>e-Euro en 2027+</strong> = réponse officielle de l'Europe à cette menace</li>
+                <li><strong>MiCA = sécurité</strong> pour les stablecoins européens avec règles strictes</li>
+                <li><strong>Souveraineté = enjeu central</strong>, pas seulement technologie</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="cta-section">
+        <div class="cta-section-content">
+            <h2>Prêt à Explorer l'Avenir ?</h2>
+            <p>L'infrastructure monétaire numérique européenne se construit maintenant.</p>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-text">
+            <p style="margin-bottom: 0.5rem;">Stablecoins & Europe : Infrastructure, régulation & souveraineté monétaire</p>
+            <p style="font-size: 0.9rem; opacity: 0.75;">Basé sur les données 2024–2025 • MiCA • Cadre réglementaire européen</p>
+        </div>
+    </footer>
+
+    <!-- SCROLL TO TOP -->
+    <div class="scroll-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">↑</div>
+
+    <script>
+        // Scroll to top button
+        const scrollBtn = document.querySelector('.scroll-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                scrollBtn.classList.add('visible');
+            } else {
+                scrollBtn.classList.remove('visible');
+            }
+        });
+
+        // Initialize charts
+        function initCharts() {
+            // Market Cap Chart
+            const marketCtx = document.getElementById('marketCapChart');
+            if (marketCtx) {
+                new Chart(marketCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['USDT', 'USDC', 'Autres', 'EUR-backed'],
+                        datasets: [{
+                            data: [120, 45, 10, 5],
+                            backgroundColor: ['#0f3f7f', '#ff6b35', '#ffa366', '#10b981'],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: { family: "'DM Sans', sans-serif", size: 12 },
+                                    color: '#666',
+                                    padding: 15
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Cost Comparison Chart
+            const costCtx = document.getElementById('costComparisonChart');
+            if (costCtx) {
+                new Chart(costCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Coûts (EUR)', 'Délai (h)', 'Risque FX (%)'],
+                        datasets: [
+                            {
+                                label: 'SEPA',
+                                data: [10, 24, 2],
+                                backgroundColor: '#ff6b35',
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Stablecoins',
+                                data: [0.05, 0.01, 0.05],
+                                backgroundColor: '#10b981',
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: '#666' },
+                                grid: { color: 'rgba(0,0,0,0.03)' }
+                            },
+                            x: {
+                                ticks: { color: '#666' },
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    font: { family: "'DM Sans', sans-serif" },
+                                    color: '#666'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Scenarios Chart
+            const scenariosCtx = document.getElementById('scenariosChart');
+            if (scenariosCtx) {
+                new Chart(scenariosCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Coexistence\nHarmonieuse', 'Marginalisation\npar e-Euro', 'Fragmentation\nGéopolitique'],
+                        datasets: [{
+                            label: 'Probabilité (%)',
+                            data: [50, 30, 20],
+                            backgroundColor: ['#10b981', '#ff6b35', '#7c3aed'],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: { color: '#666' },
+                                grid: { color: 'rgba(0,0,0,0.03)' }
+                            },
+                            y: {
+                                ticks: { color: '#666' },
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initCharts);
+
+        // ===== STICKY NAV BAR - SMART SHOW/HIDE ON SCROLL =====
+        const stickyNavBar = document.querySelector('.sticky-nav-bar');
+        let lastScrollTop = 0;
+        let scrollTimeout;
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            
+            // Déterminer la direction du scroll
+            if (currentScroll > lastScrollTop) {
+                // Scroll vers le bas - TOUJOURS CACHER
+                stickyNavBar.classList.add('hidden');
+            } else if (currentScroll < lastScrollTop - 200) {
+                // Scroll vers le haut SIGNIFICATIF (> 200px) - AFFICHER
+                stickyNavBar.classList.remove('hidden');
+            }
+
+            lastScrollTop = currentScroll <= 0 ? 0 : currentScroll; // Pour mobile
+
+            // Highlight nav item actif (même quand hidden)
+            const sections = document.querySelectorAll('section[id]');
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (currentScroll >= sectionTop - 300) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            document.querySelectorAll('.sticky-nav-bar .nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === `#${current}`) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // ===== CLICK TO SMOOTH SCROLL =====
+        document.querySelectorAll('.sticky-nav-bar .nav-item').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href');
+                const target = document.querySelector(targetId);
+                
+                if (target) {
+                    const headerHeight = 80; // hauteur du header
+                    const navBarHeight = 80; // hauteur de la navbar
+                    const targetPosition = target.offsetTop - headerHeight - navBarHeight - 20;
+                    
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
